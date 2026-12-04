@@ -55,7 +55,7 @@ class PolicyGradAgent(nnx.Module):
         return int(self._sample_action(state))
         
     @nnx.jit
-    def update_weights(self, states, actions, discounted_returns):
+    def train_step(self, states, actions, discounted_returns):
         """
         Calculate loss and update policy weights.
         """
@@ -128,7 +128,7 @@ def reinforce(num_episodes: int = 300, max_steps: int = 500, gamma: float = 0.99
             action_batch = jnp.asarray(actions, dtype=jnp.int32)
             state_batch, action_batch, standardized_returns = _pad_to_bucket(
                 state_batch, action_batch, standardized_returns)
-            agent.update_weights(state_batch, action_batch, standardized_returns)
+            agent.train_step(state_batch, action_batch, standardized_returns)
 
         # Print periodically to track training
         if episode_i % print_every == 0:
